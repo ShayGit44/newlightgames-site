@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)" />
   <title>New Light Games — Coming Soon</title>
   <meta name="description" content="New Light Games — a mobile game studio. Something new is on the way." />
   <!-- Open Graph / social preview -->
@@ -23,16 +25,20 @@
       --maxw:640px;
     }
     *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     html,body{height:100%}
     body{
       margin:0; background:var(--bg); color:var(--fg);
       font-family:var(--font-body); line-height:1.5;
       display:flex; flex-direction:column; min-height:100dvh;
-      -webkit-font-smoothing:antialiased;
+      overflow-x:hidden; -webkit-font-smoothing:antialiased;
     }
     main{
       flex:1 0 auto; display:flex; align-items:center; justify-content:center;
-      padding:48px 24px; text-align:center;
+      padding:48px 24px;
+      padding-left:max(24px, env(safe-area-inset-left));
+      padding-right:max(24px, env(safe-area-inset-right));
+      text-align:center;
     }
     .wrap{max-width:var(--maxw); width:100%}
     .logo{
@@ -56,8 +62,10 @@
     .contact a:hover{border-color:var(--accent)}
     footer{
       flex-shrink:0; border-top:1px solid var(--line);
-      padding:20px 24px; font-size:13px; color:var(--muted);
-      display:flex; gap:18px; justify-content:center; flex-wrap:wrap;
+      padding:20px 24px;
+      padding-bottom:max(20px, env(safe-area-inset-bottom));
+      font-size:13px; color:var(--muted);
+      display:flex; gap:14px 18px; justify-content:center; flex-wrap:wrap; align-items:center;
     }
     footer a{color:var(--muted); text-decoration:none}
     footer a:hover{color:var(--fg)}
