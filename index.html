@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>New Light Games — Coming Soon</title>
+  <meta name="description" content="New Light Games — a mobile game studio. Something new is on the way." />
+  <!-- Open Graph / social preview -->
+  <meta property="og:title" content="New Light Games" />
+  <meta property="og:description" content="A mobile game studio. Something new is on the way." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>" />
+  <style>
+    /* ---- Brand tokens: swap these for your kit ---- */
+    :root{
+      --bg:#ffffff;
+      --fg:#12141a;
+      --muted:#6b7280;
+      --accent:#4c8dff;
+      --line:#ececf1;
+      --font-head:"Space Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --font-body:system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      --maxw:640px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--fg);
+      font-family:var(--font-body); line-height:1.5;
+      display:flex; flex-direction:column; min-height:100dvh;
+      -webkit-font-smoothing:antialiased;
+    }
+    main{
+      flex:1 0 auto; display:flex; align-items:center; justify-content:center;
+      padding:48px 24px; text-align:center;
+    }
+    .wrap{max-width:var(--maxw); width:100%}
+    .logo{
+      /* Replace with an <img src="logo.svg"> once the brand asset is added */
+      font-family:var(--font-head); font-weight:700; letter-spacing:-.02em;
+      font-size:clamp(28px,6vw,44px); margin:0 0 28px;
+    }
+    .kicker{
+      display:inline-block; font-family:var(--font-head); font-weight:600;
+      font-size:13px; letter-spacing:.18em; text-transform:uppercase;
+      color:var(--accent); border:1px solid var(--line); border-radius:999px;
+      padding:6px 14px; margin-bottom:22px;
+    }
+    h1{
+      font-family:var(--font-head); font-weight:700; letter-spacing:-.02em;
+      font-size:clamp(30px,7vw,52px); line-height:1.1; margin:0 0 16px;
+    }
+    p.lead{font-size:clamp(16px,2.6vw,19px); color:var(--muted); margin:0 auto 32px; max-width:46ch}
+    .contact{font-size:15px}
+    .contact a{color:var(--fg); text-decoration:none; border-bottom:1px solid var(--line)}
+    .contact a:hover{border-color:var(--accent)}
+    footer{
+      flex-shrink:0; border-top:1px solid var(--line);
+      padding:20px 24px; font-size:13px; color:var(--muted);
+      display:flex; gap:18px; justify-content:center; flex-wrap:wrap;
+    }
+    footer a{color:var(--muted); text-decoration:none}
+    footer a:hover{color:var(--fg)}
+    @media (prefers-color-scheme: dark){
+      :root{--bg:#0e1015;--fg:#f4f5f7;--muted:#9aa1ad;--line:#23262f}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="wrap">
+      <div class="logo">New Light Games</div>
+      <span class="kicker">Coming soon</span>
+      <h1>Something new is on the way.</h1>
+      <p class="lead">We're a mobile game studio building bright, simple games worth your time. The site is under construction — check back shortly.</p>
+      <p class="contact">Say hello: <a href="mailto:hello@example.com">hello@example.com</a></p>
+    </div>
+  </main>
+  <footer>
+    <span>&copy; <span id="y"></span> New Light Games</span>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Service</a>
+  </footer>
+  <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+</body>
+</html>
