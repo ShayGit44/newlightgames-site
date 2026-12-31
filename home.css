@@ -1,0 +1,164 @@
+@font-face{font-family:Figtree;src:url(assets/latin.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{--ink:#050505;--paper:#f8f7f0;--sun:#f1df69;--pad:max(5vw,(100vw - 1600px)/2);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--paper);font:550 17px/1.45 Figtree,Arial,sans-serif;margin:0}
+h1,h2,h3,p{margin:0}
+img,svg{display:block}
+.symbols{position:absolute;width:0;height:0}
+.line{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2;width:1.25em;height:1.25em}
+a{color:inherit;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.65em}
+:focus-visible{outline:3px solid #4389ff;outline-offset:5px}
+#top{height:100svh;min-height:310px;isolation:isolate;position:relative;overflow:hidden;display:grid;place-items:center}
+nav{position:absolute;inset:0 var(--pad) auto;display:flex;align-items:center;justify-content:space-between;padding:clamp(22px,4vh,48px) 0;font-weight:650}
+.brand{letter-spacing:-.05em;font-weight:820;font-size:clamp(20px,1.55vw,30px);gap:.36em}
+.brand svg{color:var(--sun);width:1.75em;height:1.75em}
+.pill{background:var(--sun);font-size:16px;padding:15px 23px;line-height:1.15;color:var(--ink);border-radius:99px;font-weight:760;letter-spacing:-.02em;transition:background .18s}
+.pill:hover{background:white}
+.pill svg{transition:translate .2s}
+.pill:hover svg{translate:2px -2px}
+.sky{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;pointer-events:none;color:var(--sun)}
+.orbit{border:1px solid #f1df6955;position:absolute;width:108vw;height:66%;border-radius:50%;transform:rotate(-12deg)}
+.outer{width:125vw;height:74%;border-color:#f1df692c}
+.orbit>*{position:absolute;translate:-50% -50%;rotate:14deg}
+.inner svg{aspect-ratio:1;height:auto;left:18%;top:88.42%;width:clamp(42px,4.6vw,86px)}
+.inner svg+svg{left:82%;top:11.58%;width:clamp(26px,3.2vw,60px)}
+.outer i{width:8px;height:8px;border-radius:50%;background:var(--sun);left:18%;top:11.58%}
+.outer i+i{left:82%;top:88.42%}
+h1{width:min(57vw,81svh,1020px)}
+h1 img{width:100%;height:auto}
+.hero-foot{position:absolute;bottom:4%;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:flex-end;font-size:16px}
+
+@media(min-aspect-ratio:19/10){
+ .orbit{transform:rotate(-9deg)}
+ .inner svg{left:26%;top:93.86%}
+ .inner svg+svg{left:74%;top:6.14%}
+}
+@media(max-aspect-ratio:1/1){
+ h1{width:92vw}
+ .orbit{width:144vw;height:50%;transform:rotate(-19deg)}
+ .outer{width:170vw;height:59%}
+ .inner svg{left:31%;top:96.25%}
+ .inner svg+svg{left:69%;top:3.75%}
+ .outer i{left:31%;top:3.75%}
+ .outer i+i{left:69%;top:96.25%}
+}
+
+footer div{display:flex;gap:24px;color:#ccc}
+footer a{min-height:44px;font-size:14px}
+footer a:hover{color:var(--sun)}
+@media(max-width:720px){
+ .brand{font-size:clamp(15px,4.5vw,18px)}
+ nav .pill{font-size:14px;padding:13px 15px}
+ .hero-foot{bottom:2%;font-size:14px}
+ footer div{gap:18px}
+ footer a{font-size:13px}
+}
+@media(max-width:670px) and (orientation:portrait){
+ .hero-foot{flex-direction:column;gap:6px}
+ .orbit{height:44%}
+ .outer{height:51%}
+}
+@media(max-height:500px){
+ nav{padding:10px 0}
+ h1{width:72svh}
+ .hero-foot{bottom:0;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+
+/* Small arcs keep the sparkles within the frame on portrait screens. */
+@property --sweep {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit > svg {
+    --phase: 130deg;
+    --period: 10.8s;
+    --start: -4s;
+    animation: travel var(--period) ease-in-out var(--start) infinite alternate,
+               shine 6.3s ease-in-out -2s infinite;
+  }
+  .inner svg + svg {
+    --phase: 298deg;
+    --period: 16.7s;
+    --start: -18s;
+    animation-duration: var(--period), 7.9s;
+    animation-delay: var(--start), -5s;
+  }
+  @supports (translate: calc(50cqw * cos(1deg))) {
+    .orbit { container-type: size; }
+    .orbit > svg:nth-child(n) {
+      left: 50%; top: 50%;
+      translate: calc(-50% + 50cqw * cos(var(--phase) + var(--sweep) + var(--look, 0deg)))
+                 calc(-50% + 50cqh * sin(var(--phase) + var(--sweep) + var(--look, 0deg)));
+    }
+  }
+}
+@media (min-aspect-ratio: 19/10) {
+  .inner svg:first-child { --phase: 119deg; }
+  .inner svg + svg { --phase: 288deg; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .inner svg:first-child { --phase: 112deg; }
+  .inner svg + svg { --phase: 292deg; }
+}
+@keyframes travel {
+  from { --sweep: -5deg; }
+  to { --sweep: 5deg; }
+}
+@keyframes shine {
+  0%, 100% { scale: .95; rotate: 8deg; opacity: .91; }
+  45% { scale: 1.045; rotate: 21deg; opacity: 1; }
+  76% { scale: .99; rotate: 14deg; opacity: .97; }
+}
+
+/* The crest stays still. Tiny lights drift on independent, staggered cycles. */
+.dust { position:absolute; inset:0; }
+.dust > * {
+  position:absolute;
+  width:var(--size);
+  height:var(--size);
+  translate:-50% -50%;
+  --dx:7px;
+  --dy:12px;
+  --low:.24;
+  --high:.88;
+  opacity: .62;
+}
+.dust i { background:currentColor; border-radius:50%; --low:.12; --high:.58; opacity:.36; }
+.dust > :nth-child(even) { --dx:-8px; --dy:8px; }
+.dust > :nth-child(3n) { --dy:17px; }
+.dust i:nth-child(3n) { background:var(--paper); }
+@media (prefers-reduced-motion:no-preference) {
+  .dust svg:nth-of-type(1) { --drift-time: 8.3s; }
+  .dust svg:nth-of-type(2) { --drift-time: 14.6s; }
+  .dust svg:nth-of-type(3) { --drift-time: 11.9s; }
+  .dust svg:nth-of-type(4) { --drift-time: 18.1s; }
+  .dust svg:nth-of-type(5) { --drift-time: 7.2s; }
+  .dust svg:nth-of-type(6) { --drift-time: 13.4s; }
+  .dust svg:nth-of-type(7) { --drift-time: 9.6s; }
+  .dust > svg {
+    animation: float-light var(--drift-time) cubic-bezier(.45,0,.55,1) var(--delay) infinite alternate,
+               twinkle var(--cycle) ease-in-out var(--delay) infinite;
+  }
+}
+@keyframes float-light {
+  from { transform:translate3d(calc(-1 * var(--dx)),var(--dy),0) rotate(-12deg); }
+  to { transform:translate3d(var(--dx),calc(-1 * var(--dy)),0) rotate(14deg); }
+}
+@keyframes twinkle {
+  0%,100% { opacity:var(--low); scale:.74; }
+  38% { opacity:var(--high); scale:1.08; }
+  58% { opacity:calc(var(--high) * .77); scale:.94; }
+}
+@media (max-width:760px), (max-aspect-ratio:1/1) {
+  .dust > :nth-child(3n), .dust i:nth-child(n+24) { display:none; }
+  .dust svg { width:calc(var(--size) * .74); height:calc(var(--size) * .74); }
+  .dust svg:first-child { left:14%!important; top:35%!important; }
+  .dust svg:nth-child(4) { top:32%!important; }
+  .dust svg:nth-child(5) { left:86%!important; }
+}
+@media (max-height:540px) {
+  .dust > :nth-child(odd) { display:none; }
+}

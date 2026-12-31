@@ -1,94 +1,403 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)" />
-  <title>New Light Games — Coming Soon</title>
-  <meta name="description" content="New Light Games — a mobile game studio. Something new is on the way." />
-  <!-- Open Graph / social preview -->
-  <meta property="og:title" content="New Light Games" />
-  <meta property="og:description" content="A mobile game studio. Something new is on the way." />
-  <meta property="og:type" content="website" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>" />
-  <style>
-    /* ---- Brand tokens: swap these for your kit ---- */
-    :root{
-      --bg:#ffffff;
-      --fg:#12141a;
-      --muted:#6b7280;
-      --accent:#4c8dff;
-      --line:#ececf1;
-      --font-head:"Space Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      --font-body:system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      --maxw:640px;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>New Light Games</title>
+  <link rel="canonical" href="https://newlightgames.com/">
+  <link rel="preload" href="assets/latin.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="New Light Games is an independent, AI-native mobile game studio founded by Shay Gott.">
+  <meta property="og:title" content="New Light Games">
+  <meta property="og:description" content="An AI-native mobile game studio founded by Shay Gott.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://newlightgames.com/">
+  <meta property="og:image" content="https://newlightgames.com/assets/nl-full-flat.png">
+  <link rel="icon" href="assets/nl-flat.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="home.css">
+
+<link rel="stylesheet" href="motion.css"><script defer src="motion.js"></script>
+  <link rel="stylesheet" href="burst.css">
+  <script>
+    if((!location.hash||location.hash==='#top')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+      document.documentElement.classList.add('starting');
+  </script><script type="module">
+function startIntro(){
+  if(document.getElementById('birth'))return;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  if(reduce.matches)return;
+  const main=document.querySelector('#top');
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  canvas.id='birth';
+  canvas.setAttribute('aria-hidden','true');
+  main.querySelector('.sky').after(canvas);
+  const w=main.clientWidth,h=main.clientHeight,dpr=Math.min(2,devicePixelRatio);
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  ctx.setTransform(dpr,0,0,dpr,w*dpr/2,h*dpr/2);
+  const size=Math.min(w,h,1050),tau=2*Math.PI;
+  const spark=new Path2D(document.querySelector('#spark path').getAttribute('d'));
+  const clamp=x=>Math.min(1,Math.max(0,x));
+  const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x));
+  const rand=i=>(Math.sin(i*78.233)*43758.5453%1+1)%1;
+  const grains=Array.from({length:w<600?66:130},(_,i)=>({
+    a:i*2.39996,r:.16+.57*rand(i+10),delay:.28*rand(i+55),
+    scale:.6+rand(i+150)*1.35,white:i%4===1,star:i%11===0
+  }));
+  const reach=Math.hypot(w,h)/2;
+
+  // Work in the same local SVG coordinates as the cutout. The letter can
+  // rise independently without moving the destination under the light.
+  const svg=main.querySelector('#initial'),hit=svg.querySelector('#drag');
+  const shape=svg.querySelector('#shape'),finalD=shape.getAttribute('d');
+  const bounds=canvas.getBoundingClientRect();
+  const inverse=svg.getScreenCTM().inverse();
+  const origin=new DOMPoint(bounds.left+w/2,bounds.top+h/2).matrixTransform(inverse);
+  const tx=hit.cx.baseVal.value,ty=hit.cy.baseVal.value;
+  const light=document.createElementNS('http://www.w3.org/2000/svg','path');
+  light.setAttribute('pointer-events','none');
+  svg.insertBefore(light,hit);
+  const accent=svg.querySelector('#accent');
+  const tip=accent?accent.getAttribute('d').split('Z')[0]:finalD.split('Z')[1].trim();
+  if(accent)accent.setAttribute('visibility','hidden');
+  const vertices=tip.match(/-?[\d.]+/g).map(Number);
+  // Match the eight Beziers of the approved spark to eight circular arcs.
+  const ring=[];
+  const angle=i=>Math.atan2(vertices[i+1]-ty,vertices[i]-tx);
+  let a0=angle(0);
+  ring.push(Math.cos(a0),Math.sin(a0));
+  for(let i=6;i<vertices.length;i+=6){
+    const a1=angle(i),k=4/3*Math.tan(((a1-a0+tau)%tau)/4);
+    ring.push(Math.cos(a0)-k*Math.sin(a0),Math.sin(a0)+k*Math.cos(a0),
+      Math.cos(a1)+k*Math.sin(a1),Math.sin(a1)-k*Math.cos(a1),Math.cos(a1),Math.sin(a1));
+    a0=a1;
+  }
+  const radius=.064*size*Math.hypot(inverse.a,inverse.b);
+  let landed=false;
+  function fly(t){
+    if(t>=1.01){
+      if(!landed){shape.setAttribute('d',finalD);landed=true}
+      if(light.isConnected){accent?.removeAttribute('visibility');light.remove()}
+      return;
     }
-    *{box-sizing:border-box}
-    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-    html,body{height:100%}
-    body{
-      margin:0; background:var(--bg); color:var(--fg);
-      font-family:var(--font-body); line-height:1.5;
-      display:flex; flex-direction:column; min-height:100dvh;
-      overflow-x:hidden; -webkit-font-smoothing:antialiased;
+    const travel=ease((t-.285)/.435);
+    const morph=ease((t-.34)/.38);
+    const cx=origin.x+(tx-origin.x)*travel;
+    const cy=origin.y+(ty-origin.y)*travel-40*Math.sin(travel*Math.PI);
+    const r=radius*(.35+.65*ease((t+.028)/.16));
+    if(t<.72){
+      const pts=vertices.map((v,i)=>(i%2?cy:cx)+ring[i]*r*(1-morph)+(v-(i%2?ty:tx))*morph);
+      light.setAttribute('d','M'+pts.slice(0,2).join(' ')+'C'+pts.slice(2).join(' ')+'Z');
+    }else{
+      if(!landed){
+        landed=true;
+        shape.setAttribute('d',finalD);
+        light.setAttribute('d',tip+'Z');
+      }
+      const scale=1+.105*Math.sin(Math.PI*clamp((t-.72)/.20))**2;
+      light.setAttribute('transform','translate('+tx+' '+ty+') scale('+scale+') translate('+(-tx)+' '+(-ty)+')');
+      if(!accent)light.setAttribute('opacity',1-ease((t-.78)/.23));
     }
-    main{
-      flex:1 0 auto; display:flex; align-items:center; justify-content:center;
-      padding:48px 24px;
-      padding-left:max(24px, env(safe-area-inset-left));
-      padding-right:max(24px, env(safe-area-inset-right));
-      text-align:center;
+    const white=ease((t-.29)/.37);
+    light.setAttribute('fill','rgb('+(241+14*white)+','+(223+(accent?32:30)*white)+','+(105+(accent?150:117)*white)+')');
+  }
+  shape.setAttribute('d',finalD.split('Z')[0]+'Z');
+  // Fixed irregular contours keep the edges lively without frame-to-frame jitter.
+  const waves=['#be8732','#f1df69','#fff4bb',null].map((color,j)=>{
+    const path=new Path2D();
+    for(let i=0;i<240;i++){
+      const a=tau*i/240;
+      const radius=1+.029*Math.sin(11*a+j)+.016*Math.sin(29*a-j)+.022*(rand(i+300*j)-.5);
+      path.lineTo(radius*Math.cos(a),radius*Math.sin(a));
     }
-    .wrap{max-width:var(--maxw); width:100%}
-    .logo{
-      /* Replace with an <img src="logo.svg"> once the brand asset is added */
-      font-family:var(--font-head); font-weight:700; letter-spacing:-.02em;
-      font-size:clamp(28px,6vw,44px); margin:0 0 28px;
+    path.closePath();
+    return {path,color,delay:.14+j*.112};
+  });
+  function paint(age){
+    ctx.clearRect(-w/2,-h/2,w,h);
+    const r=.064*size;
+    const clear=ease((age-.48)/.4);
+    ctx.globalAlpha=1;
+    for(const wave of waves){
+      const u=clamp((age-wave.delay)/.65);
+      if(!u||age>1.14)continue;
+      const radius=reach*1.1*u*(1.35-.35*u);
+      ctx.save();
+      ctx.scale(radius,radius);
+      // Reveal the instrument glass behind the last wave as it travels.
+      if(wave.color)ctx.fillStyle=wave.color;
+      else ctx.globalCompositeOperation='destination-out';
+      ctx.fill(wave.path);
+      ctx.restore();
     }
-    .kicker{
-      display:inline-block; font-family:var(--font-head); font-weight:600;
-      font-size:13px; letter-spacing:.18em; text-transform:uppercase;
-      color:var(--accent); border:1px solid var(--line); border-radius:999px;
-      padding:6px 14px; margin-bottom:22px;
+    // Let the stars travel farther than the frame, then slow the remaining dust.
+    for(const p of grains){
+      const u=clamp((age-.14-p.delay*.8)/1.52);
+      const v=1-(1-u)**2.6;
+      const a=p.a+v*.16;
+      const radius=(.14+p.r)*1.76;
+      const x=Math.cos(a)*(w*.63*radius*v+r),y=Math.sin(a)*(h*.63*radius*v+r);
+      const trail=(.006+.042*p.r)*size*Math.sin(u*Math.PI)*(1-u);
+      ctx.globalAlpha=ease(u/.17)*(1-ease((u-.46)/.54))*.83;
+      ctx.fillStyle=p.white||clear<.4?'#fffbe0':'#f1df69';
+      if(p.star){
+        ctx.save();ctx.translate(x,y);const k=p.scale*.034;
+        ctx.scale(k,k);ctx.fill(spark);ctx.restore();
+      }else{
+        const dir=Math.atan2(y,x);
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-trail*Math.cos(dir),y-trail*Math.sin(dir));
+        ctx.lineCap='round';ctx.lineWidth=p.scale;ctx.strokeStyle=ctx.fillStyle;ctx.stroke();
+      }
     }
-    h1{
-      font-family:var(--font-head); font-weight:700; letter-spacing:-.02em;
-      font-size:clamp(30px,7vw,52px); line-height:1.1; margin:0 0 16px;
+  }
+  // Interleave the prominent sparks with smaller points, skipping hidden mobile stars.
+  const sky=main.querySelector('.sky');
+  const visible=el=>el.getClientRects().length>0;
+  const sparks=[...sky.querySelectorAll('.inner svg, .dust svg, :scope > canvas')].filter(visible);
+  const dots=[...sky.querySelectorAll('i')].filter(visible);
+  const mixed=dots.slice();
+  const orbit=sparks.filter(el=>el.closest('.orbit'));
+  const free=sparks.filter(el=>el.closest('.dust'));
+  const leads=[orbit[1],free[0],orbit[0],free[3],sky.querySelector(':scope > canvas'),free[1],free[4],free[2]].filter(Boolean);
+  // Give the eye room to travel across the two sides of the logo.
+  const lights=[...new Set([...leads,...sparks])];
+  const count=lights.length+dots.length;
+  for(let i=0;i<dots.length;i++){
+    mixed[i]=i%2 ? dots[dots.length-1-Math.floor(i/2)] : dots[i/2];
+  }
+  lights.forEach((el,i)=>mixed.splice(Math.round(i*count/lights.length),0,el));
+  const entrances=mixed.map((el,i)=>{
+    const large=el.tagName.toLowerCase()!=='i';
+    return el.animate([
+      {filter:'opacity(0) brightness(1.25)'},
+      {filter:'opacity(1) brightness(1.12)',offset:.72},
+      {filter:'opacity(1) brightness(1)'}
+    ],{id:'light-'+i,delay:720+i*630/Math.max(1,count-1),duration:large?210:150,
+       easing:'ease-in-out',fill:'backwards'});
+  });
+  let frame;
+  function resized(){
+    if(main.clientWidth!==w||main.clientHeight!==h)finish();
+  }
+  function finish(){
+    accent?.removeAttribute('visibility');
+    light.remove();
+    if(!landed)shape.setAttribute('d',finalD);
+    main.removeEventListener('sparkchange',finish);
+    entrances.forEach(animation=>animation.cancel());
+    cancelAnimationFrame(frame);main.classList.remove('forming');canvas.remove();
+    removeEventListener('resize',resized);reduce.removeEventListener('change',finish);
+    main.dispatchEvent(new Event('intro-complete'));
+  }
+  const start=document.timeline.currentTime ?? performance.now();
+  function loop(now){
+    const t=Math.max(0,(now-start)/1000);
+    if(t>=1.60)return finish();
+    // 90ms between wave fronts, aligned with the N/L stagger in burst.css.
+    fly(t);paint(t*1.25+.035);frame=requestAnimationFrame(loop);
+  }
+  main.classList.add('forming');
+  addEventListener('resize',resized);
+  reduce.addEventListener('change',finish);
+  main.addEventListener("sparkchange",finish);
+  loop(start);
+ }
+// Let the first casing paint and the deferred layout scripts settle before
+// starting the shared CSS, SVG and canvas clock.
+if(document.documentElement.classList.contains('starting')){
+  let previous,deadline,steady=0;
+  function begin(now){
+    steady=now-previous<40&&performance.now()-now<32?steady+1:0;
+    previous=now;
+    if(steady<2&&performance.now()<deadline&&!scrollY){
+      requestAnimationFrame(begin);
+      return;
     }
-    p.lead{font-size:clamp(16px,2.6vw,19px); color:var(--muted); margin:0 auto 32px; max-width:46ch}
-    .contact{font-size:15px}
-    .contact a{color:var(--fg); text-decoration:none; border-bottom:1px solid var(--line)}
-    .contact a:hover{border-color:var(--accent)}
-    footer{
-      flex-shrink:0; border-top:1px solid var(--line);
-      padding:20px 24px;
-      padding-bottom:max(20px, env(safe-area-inset-bottom));
-      font-size:13px; color:var(--muted);
-      display:flex; gap:14px 18px; justify-content:center; flex-wrap:wrap; align-items:center;
+    try{
+      if(!scrollY&&(!location.hash||location.hash==='#top'))startIntro();
+    }finally{
+      document.documentElement.classList.remove('starting');
+      const main=document.querySelector('#top');
+      if(!main.classList.contains('forming'))main.dispatchEvent(new Event('intro-complete'));
     }
-    footer a{color:var(--muted); text-decoration:none}
-    footer a:hover{color:var(--fg)}
-    @media (prefers-color-scheme: dark){
-      :root{--bg:#0e1015;--fg:#f4f5f7;--muted:#9aa1ad;--line:#23262f}
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <div class="wrap">
-      <div class="logo">New Light Games</div>
-      <span class="kicker">Coming soon</span>
-      <h1>Something new is on the way.</h1>
-      <p class="lead">The site is under construction — check back shortly.</p>
-      <p class="contact">Say hello: <a href="mailto:1lovgmz@gmail.com">1lovgmz@gmail.com</a></p>
+  }
+  addEventListener('DOMContentLoaded',()=>{
+    deadline=performance.now()+660;
+    requestAnimationFrame(begin);
+  },{once:true});
+}
+
+
+</script>
+  <script defer src="sound.js"></script>
+  <link rel="stylesheet" href="chapters.css">
+  <script defer src="nl-loader.js"></script>
+  <script defer src="chapters.js"></script>
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="scenes.css"><link rel="stylesheet" href="fold.css"><link rel="stylesheet" href="workshop.css"><script defer src="dimension.js"></script></head>
+<body class="arcade plus black" data-ui="D" data-scroll="D">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="spark" viewBox="-100 -100 200 200">
+        <path fill="currentColor" transform="rotate(16)" d="M-21-76C-14-99 14-99 21-76C31-44 44-31 76-21C99-14 99 14 76 21C44 31 31 44 21 76C14 99-14 99-21 76C-31 44-44 31-76 21C-99 14-99-14-76-21C-44-31-31-44-21-76Z"/>
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    </defs>
+  </svg>
+<nav id="mast" aria-label="Main">
+
+
+<div class="destinations"><a href="#top" class="to-top lcd-key"><span class="crop"><span>Home</span><span aria-hidden="true">Home</span></span></a>
+<a href="#games" class="to-games lcd-key"><span class="crop"><span>Games</span><span aria-hidden="true">Games</span></span></a>
+<a href="#studio" class="to-studio lcd-key"><span class="crop"><span>Studio</span><span aria-hidden="true">Studio</span></span></a>
+<a href="#contact" class="to-contact lcd-key"><span class="crop"><span>Contact</span><span aria-hidden="true">Contact</span></span></a>
+</div>  <button class="menu-key lcd-key" aria-haspopup="dialog" aria-controls="directory">Menu</button>
+    <button id="sound" class="lcd-key" type="button" aria-label="Ambient music" aria-pressed="false" hidden>
+      <strong>Sound off</strong>
+    </button>
+</nav>
+<dialog id="directory" aria-label="Site menu">
+  <form method="dialog"><button class="close">Close <b aria-hidden="true">&times;</b></button></form>
+  <div class="paths">
+    <a href="#top" class="lcd-key"><span data-roll="Home">Home</span></a>
+    <a href="#games" class="lcd-key"><span data-roll="Games">Games</span></a>
+    <a href="#studio" class="lcd-key"><span data-roll="Studio">Studio</span></a>
+    <a href="#contact" class="lcd-key"><span data-roll="Contact">Contact</span></a>
+  </div>
+  <svg class="beacon" aria-hidden="true"><use href="#spark"/></svg>
+</dialog>
+<main>
+  <div id="top" tabindex="-1">
+    <svg class="cursor-spark" aria-hidden="true"><use href="#spark"/></svg>
+    <div class="scope" aria-hidden="true"></div>
+    <div class="sky" aria-hidden="true">
+      <div class="dust">
+        <svg style="left:8%;top:48%;--size:20px;--cycle:6.1s;--delay:-1.3s"><use href="#spark"/></svg>
+        <svg style="left:24%;top:28%;--size:12px;--cycle:7.8s;--delay:-4.4s"><use href="#spark"/></svg>
+        <svg style="left:40%;top:17%;--size:16px;--cycle:9.5s;--delay:-7.5s"><use href="#spark"/></svg>
+        <svg style="left:88%;top:38%;--size:24px;--cycle:6.5s;--delay:-1.7s"><use href="#spark"/></svg>
+        <svg style="left:76%;top:69%;--size:15px;--cycle:8.2s;--delay:-4.8s"><use href="#spark"/></svg>
+        <svg style="left:62%;top:83%;--size:21px;--cycle:9.9s;--delay:-7.9s"><use href="#spark"/></svg>
+        <svg style="left:11%;top:69%;--size:10px;--cycle:6.9s;--delay:-2.1s"><use href="#spark"/></svg>
+        <i style="left:4%;top:59%;--size:3px;--cycle:8.6s;--delay:-5.2s"></i>
+        <i style="left:9%;top:23%;--size:3px;--cycle:10.3s;--delay:-8.3s"></i>
+        <i style="left:12%;top:43%;--size:4px;--cycle:7.3s;--delay:-2.5s"></i>
+        <i style="left:15%;top:61%;--size:2px;--cycle:9.0s;--delay:-5.6s"></i>
+        <i style="left:18%;top:35%;--size:3px;--cycle:10.7s;--delay:-8.7s"></i>
+        <i style="left:20%;top:53%;--size:5px;--cycle:7.7s;--delay:-2.9s"></i>
+        <i style="left:26%;top:67%;--size:3px;--cycle:9.4s;--delay:-6.0s"></i>
+        <i style="left:29%;top:19%;--size:2px;--cycle:6.4s;--delay:-0.2s"></i>
+        <i style="left:34%;top:23%;--size:4px;--cycle:8.1s;--delay:-3.3s"></i>
+        <i style="left:38%;top:76%;--size:3px;--cycle:9.8s;--delay:-6.4s"></i>
+        <i style="left:44%;top:86%;--size:3px;--cycle:6.8s;--delay:-0.6s"></i>
+        <i style="left:50%;top:12%;--size:2px;--cycle:8.5s;--delay:-3.7s"></i>
+        <i style="left:52%;top:79%;--size:4px;--cycle:10.2s;--delay:-6.8s"></i>
+        <i style="left:59%;top:20%;--size:3px;--cycle:7.2s;--delay:-1.0s"></i>
+        <i style="left:68%;top:31%;--size:3px;--cycle:8.9s;--delay:-4.1s"></i>
+        <i style="left:72%;top:47%;--size:3px;--cycle:10.6s;--delay:-7.2s"></i>
+        <i style="left:74%;top:80%;--size:3px;--cycle:7.6s;--delay:-1.4s"></i>
+        <i style="left:81%;top:34%;--size:4px;--cycle:9.3s;--delay:-4.5s"></i>
+        <i style="left:84%;top:60%;--size:3px;--cycle:6.3s;--delay:-7.6s"></i>
+        <i style="left:87%;top:75%;--size:3px;--cycle:8.0s;--delay:-1.8s"></i>
+        <i style="left:93%;top:53%;--size:5px;--cycle:9.7s;--delay:-4.9s"></i>
+        <i style="left:96%;top:26%;--size:3px;--cycle:6.7s;--delay:-8.0s"></i>
+        <i style="left:97%;top:65%;--size:2px;--cycle:8.4s;--delay:-2.2s"></i>
+        <i style="left:57%;top:91%;--size:2px;--cycle:10.1s;--delay:-5.3s"></i>
+        <i style="left:32%;top:58%;--size:2px;--cycle:7.1s;--delay:-8.4s"></i>
+        <i style="left:46%;top:20%;--size:3px;--cycle:8.8s;--delay:-2.6s"></i>
+      </div>
+      <div class="orbit outer"><i></i><i></i></div>
+      <div class="orbit inner">
+        <svg><use href="#spark"/></svg><svg><use href="#spark"/></svg>
+      </div>
     </div>
-  </main>
-  <footer>
-    <span>&copy; <span id="y"></span> New Light Games</span>
-    <a href="privacy.html">Privacy Policy</a>
-    <a href="terms.html">Terms of Service</a>
-  </footer>
-  <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
-</body>
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="876" viewBox="0 0 1200 876" fill="#F1DF69" shape-rendering="geometricPrecision" class="lockup" role="img" aria-label="New Light Games">
+<title>New Light Games</title>
+<g transform="translate(-24 -240)"><g id="initial" transform="translate(304 303)"><g class="mark-n"><path fill-rule="evenodd" id="shape" d="M65 455V183C65 64 192 24 286 131L364 223C320 28 575 5 575 183V456C575 576 449 616 354 509L276 417C320 612 65 633 65 455Z M 470.671 133.617 C 482.171 115.859   505.856 122.651   506.199 143.805 C 506.896 173.299   514.739 187.449   539.383 203.671 C 557.141 215.171   550.349 238.856   529.195 239.199 C 499.701 239.896   485.551 247.739   469.329 272.383 C 457.829 290.141  434.144 283.349  433.801 262.195 C 433.104 232.701  425.261 218.551  400.617 202.329 C 382.859 190.829  389.651 167.144  410.805 166.801 C 440.299 166.104  454.449 158.261  470.671 133.617 Z"/></g><circle id="drag" cx="470" cy="203" fill="transparent" r="103" /></g><g transform="translate(221 929) scale(.3384 .35)"><g class="letter" style="--i:0"><path d="M0 152V22Q0 0 22 0H52Q67 0 76 16L104 64Q109 73 109 62V22Q109 0 131 0H152Q174 0 174 22V152Q174 174 152 174H124Q107 174 98 158L70 110Q65 101 65 112V152Q65 174 43 174H22Q0 174 0 152Z" />
+</g><g class="letter" style="--i:1"><path transform="translate(186 0)" d="M24 0H121Q145 0 145 24V27Q145 51 121 51H72Q64 51 64 58Q64 65 72 65H111Q133 65 133 87Q133 109 111 109H72Q64 109 64 116Q64 123 72 123H121Q145 123 145 147V150Q145 174 121 174H24Q0 174 0 150V24Q0 0 24 0Z" />
+</g><g class="letter" style="--i:2"><path transform="translate(343 0)" d="M0 22Q0 0 22 0H42Q64 0 64 22V91Q64 99 70 90L89 60Q108 32 127 60L146 90Q152 99 152 91V22Q152 0 174 0H194Q216 0 216 22V150Q216 174 192 174H164Q145 174 136 159L112 122Q108 115 104 122L80 159Q71 174 52 174H24Q0 174 0 150Z" />
+</g><g class="letter" style="--i:3"><path transform="translate(620 0)" d="M0 22Q0 0 22 0H46Q68 0 68 22V100Q68 117 85 117H120Q142 117 142 139V152Q142 174 120 174H22Q0 174 0 152Z" />
+</g><g class="letter" style="--i:4"><rect x="774" width="68" height="174" rx="22" />
+</g><g class="letter" style="--i:5"><g transform="translate(854 0)"><path d="M64 0H150Q173 0 173 24V30Q173 53 150 53H92Q68 53 68 76V100Q68 122 89 122H102Q112 122 112 114Q112 106 103 106H98Q82 106 82 89V84Q82 65 101 65H151Q175 65 175 89V121Q175 174 122 174H64Q0 174 0 110V64Q0 0 64 0Z" /></g>
+</g><g class="letter" style="--i:6"><path transform="translate(1041 0)" d="M0 22Q0 0 22 0H44Q66 0 66 22V51Q66 58 73 58H107Q114 58 114 51V22Q114 0 136 0H158Q180 0 180 22V152Q180 174 158 174H136Q114 174 114 152V123Q114 116 107 116H73Q66 116 66 123V152Q66 174 44 174H22Q0 174 0 152Z" />
+</g><g class="letter" style="--i:7"><path transform="translate(1233 0)" d="M0 22Q0 0 22 0H140Q162 0 162 22V37Q162 59 140 59H123Q115 59 115 67V152Q115 174 93 174H69Q47 174 47 152V67Q47 59 39 59H22Q0 59 0 37Z" />
+</g><g class="letter-group" transform="translate(1456 0)">
+<g class="letter" style="--i:8"><path d="M64 0H150Q173 0 173 24V30Q173 53 150 53H92Q68 53 68 76V100Q68 122 89 122H102Q112 122 112 114Q112 106 103 106H98Q82 106 82 89V84Q82 65 101 65H151Q175 65 175 89V121Q175 174 122 174H64Q0 174 0 110V64Q0 0 64 0Z" />
+</g><g class="letter" style="--i:9"><path transform="translate(187 0)" fill-rule="evenodd" d="M0 150Q0 145 3 136L39 26Q47 0 73 0H112Q138 0 146 26L182 136Q185 145 185 150Q185 174 160 174H143Q122 174 117 155Q115 146 106 146H79Q70 146 68 155Q63 174 42 174H25Q0 174 0 150Z M79 89Q76 99 86 99H99Q109 99 106 89L98 60Q93 47 87 60Z" />
+</g><g class="letter" style="--i:10"><path transform="translate(384 0)" d="M0 151V24Q0 0 24 0H52Q70 0 79 16L101 54Q105 61 109 54L131 16Q140 0 158 0H186Q210 0 210 24V151Q210 174 187 174H170Q147 174 147 151V110Q147 101 142 109L125 136Q105 164 85 136L68 109Q63 101 63 110V151Q63 174 40 174H23Q0 174 0 151Z" />
+</g><g class="letter" style="--i:11"><path transform="translate(606 0)" d="M24 0H121Q145 0 145 24V27Q145 51 121 51H72Q64 51 64 58Q64 65 72 65H111Q133 65 133 87Q133 109 111 109H72Q64 109 64 116Q64 123 72 123H121Q145 123 145 147V150Q145 174 121 174H24Q0 174 0 150V24Q0 0 24 0Z" />
+</g><g class="letter" style="--i:12"><path transform="translate(763 0)" d="M55 0H136Q158 0 158 23V26Q158 49 136 49H76Q67 49 67 56Q67 62 77 63L111 67Q162 72 162 120Q162 174 106 174H24Q0 174 0 151V148Q0 125 24 125H86Q95 125 95 118Q95 112 85 111L51 107Q0 102 0 54Q0 0 55 0Z" />
+</g></g>
+</g></g></svg></h1>
+    <a class="explore" href="#games" aria-label="Start exploring games">START</a>
+  </div>
+  <section id="games" class="chapter boxes handhelds" tabindex="-1" aria-labelledby="game-title">
+ <img class="mascot" alt="" src="assets/hexa.png" hidden><h2 id="game-title" class="sr">Games</h2><canvas id="spark-dock" aria-hidden="true"></canvas><div class="library"><article class="edition" data-show>
+ <button class="turn" type="button" aria-label="Open Hexa Pond" aria-haspopup="dialog" data-model="0" data-gameplay="">
+ <span class="case" aria-hidden="true"><img class="still" src="front0.webp" alt=""><img class="still" src="back0.webp" alt=""></span>
+ <canvas class="machine3d" aria-hidden="true"></canvas></button>
+ <div class="description">
+   <div class="nameplate"><h3>Hexa Pond</h3><button class="turn-small console-key" type="button" aria-label="Flip Hexa Pond" aria-pressed="false"></button></div>
+   <div class="release">Mobile &middot; <time datetime="2026-09-06">2026</time></div>
+   <span class="game-status live">Live</span>
+ </div>
+ </article><article class="edition" data-show>
+ <button class="turn" type="button" aria-label="Open Mobile game" aria-haspopup="dialog" data-model="1">
+ <span class="case" aria-hidden="true"><img class="still" src="front1.webp" alt=""><img class="still" src="back1.webp" alt=""></span>
+ <canvas class="machine3d" aria-hidden="true"></canvas></button>
+ <div class="description">
+   <div class="nameplate"><h3>Mobile game</h3><button class="turn-small console-key" type="button" aria-label="Flip Mobile game" aria-pressed="false"></button></div>
+   <div class="release">Mobile &middot; <time datetime="2027-01">Jan 2027</time></div>
+   <span class="game-status">In development</span>
+ </div>
+ </article><article class="edition" data-show>
+ <button class="turn" type="button" aria-label="Open PC game" aria-haspopup="dialog" data-model="2">
+ <span class="case" aria-hidden="true"><img class="still" src="front2.webp" alt=""><img class="still" src="back2.webp" alt=""></span>
+ <canvas class="machine3d" aria-hidden="true"></canvas></button>
+ <div class="description">
+   <div class="nameplate"><h3>PC game</h3><button class="turn-small console-key" type="button" aria-label="Flip PC game" aria-pressed="false"></button></div>
+   <div class="release">PC / Console <time datetime="2027">2027</time></div>
+   <span class="game-status">In development</span>
+ </div>
+ </article></div>
+ </section>
+<section id="studio" class="chapter" tabindex="-1" aria-labelledby="studio-title">
+    <div>
+      <h2 id="studio-title"><span>New Light</span><span>Games</span></h2>
+      <p>We’re an independent, AI-native mobile game studio founded by Shay Gott.</p>
+    </div>
+    <button type="button" class="studio-mark token" aria-label="Spin the studio spark"><svg aria-hidden="true"><use href="#spark"/></svg><canvas aria-hidden="true"></canvas></button>
+  </section>
+  <section id="contact" class="chapter" tabindex="-1" aria-labelledby="contact-title">
+    <div class="case-relief" aria-hidden="true">
+      <span class="grip-mark"></span>
+    </div>
+    <button type="button" class="hello-mark token" aria-label="Spin the spark"><svg aria-hidden="true"><use href="#spark"/></svg><canvas aria-hidden="true"></canvas></button><h2 id="contact-title"><span><i>Say</i> <i>hello.</i></span></h2>
+    <a data-mail="serial" class="email" href="mailto:1lovgmz@gmail.com">
+      <span class="rule" aria-hidden="true"></span>
+      <svg class="envelope" viewBox="0 0 32 24" aria-hidden="true" fill="currentColor">
+        <path d="M2 1h28L16 12.5ZM0 3l15 12.3a1.6 1.6 0 0 0 2 0L32 3v18a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2Z"/>
+      </svg>
+      <span data-roll="1lovgmz@gmail.com">1lovgmz@gmail.com</span>
+    </a>
+    <footer>
+      <div class="logo"><a href="#top" aria-label="New Light Games home"><img src="symbol.svg" width="46" height="46" alt=""></a><small>&copy; <span id="year">2026</span> New Light Games</small></div>
+      <div class="legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></div>
+    </footer>
+  </section>
+</main>
+<dialog id="gallery" aria-label="Hexa Pond gameplay">
+  <form method="dialog"><button class="close">Close <b aria-hidden="true">&times;</b></button></form>
+  <div class="shots">
+    <img data-bytes="730267" data-src="assets/board.png" width="1080" height="1920" alt="Hexa Pond puzzle board with colourful arrow tiles">
+    <img data-bytes="468979" data-src="assets/pond.png" width="1080" height="1920" alt="Hexa Pond level map">
+  </div>
+  <button class="swap console-key">Show level map</button>
+</dialog>
+<dialog id="inspect" aria-label="Game console">
+  <div class="cutting-mat" aria-hidden="true"></div>
+  <button class="dismiss console-key" type="button" aria-label="Close console and return to games">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+<div class="lightbox"><div class="stand"><div class="game-links"><button type="button" id="screens" class="console-key" aria-haspopup="dialog" aria-label="See Hexa Pond gameplay screenshots"><span class="see"><svg viewBox="0 0 24 24" aria-hidden="true" class="line"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m4 17 5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1"/></svg><span>See gameplay</span></span></button><a class="store-link console-key" aria-label="Google Play" href="https://play.google.com/store/apps/details?id=com.newlightgames.hexapond" target="_blank" rel="noopener"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 2.8 12.2 12 3 21.2Z M4.1 1.9Q4.7 1.6 5.5 2L16.5 8.1 13.1 11.1Z M14 12 17.6 8.7 21.2 10.8Q22.8 12 21.2 13.2L17.6 15.3Z M4.1 22.1 13.1 12.9 16.5 15.9 5.5 22Q4.7 22.4 4.1 22.1Z"/></svg><span>Google Play</span><svg class="line" aria-hidden="true"><use href="#arrow"/></svg></a></div></div><div class="availability"></div></div></dialog><script type="module">if(typeof WebGL2RenderingContext!=="undefined")import("./device.js").catch(e=>console.warn("Using still renders",e.message));</script></body>
 </html>
